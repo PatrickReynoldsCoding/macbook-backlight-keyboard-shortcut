@@ -1,4 +1,5 @@
 -- Ctrl+Option+Space cycles the keyboard backlight: off -> 33% -> 66% -> 100% -> off.
+-- Ctrl+Option+Shift+Space does the same for Night Shift (see the bottom of this file).
 
 local BACKLIGHT_TOTAL_STEPS = 16
 -- Keyboard steps from "off" for each level: off, 33%, 66%, 100%. Lua tables start at 1.
@@ -47,3 +48,33 @@ local function cycleKeyboardBacklight()
 end
 
 hs.hotkey.bind({ "ctrl", "alt" }, "space", cycleKeyboardBacklight)
+
+-- Ctrl+Option+Shift+Space cycles Night Shift warmth: off -> 33% -> 66% -> 100% -> off.
+
+-- Hammerspoon does not inherit the shell PATH, so the Homebrew path is explicit.
+local NIGHTLIGHT_PATH = "/opt/homebrew/bin/nightlight"
+-- Warmth for each level: off, 33%, 66%, 100%. Lua tables start at 1.
+local NIGHT_SHIFT_LEVEL_TO_WARMTH = { 0, 33, 66, 100 }
+
+-- Night Shift state is not tracked here either, so we assume "off" at load.
+local currentNightShiftLevel = 1
+
+local function runNightlight(...)
+  hs.task.new(NIGHTLIGHT_PATH, nil, { ... }):start()
+end
+
+local function setNightShiftWarmth(warmthPercent)
+  if warmthPercent == 0 then
+    runNightlight("off")
+  else
+    runNightlight("temp", tostring(warmthPercent))
+    runNightlight("on")
+  end
+end
+
+local function cycleNightShift()
+  currentNightShiftLevel = currentNightShiftLevel % #NIGHT_SHIFT_LEVEL_TO_WARMTH + 1
+  setNightShiftWarmth(NIGHT_SHIFT_LEVEL_TO_WARMTH[currentNightShiftLevel])
+end
+
+hs.hotkey.bind({ "ctrl", "alt", "shift" }, "space", cycleNightShift)
