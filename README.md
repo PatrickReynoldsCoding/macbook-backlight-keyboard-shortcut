@@ -11,6 +11,10 @@ Each shortcut goes through these levels:
 
 off → 33% → 66% → 100% → off
 
+## SwiftBar menu
+
+The ⌨️ menu bar item turns each shortcut on or off and lets you pick another shortcut from a list. The choice is saved in `~/.config/macbook-backlight-keyboard-shortcut/config` and applies at once. `install.sh` links `macbook-backlight.1h.sh` into your SwiftBar plugin folder.
+
 ## Why Ctrl+Option+Space and not fn+space?
 
 macOS cannot see the `fn` key, and `fn+space` is already used by macOS (emoji picker or dictation). So this uses a different combination.

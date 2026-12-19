@@ -36,6 +36,15 @@ else
   echo "Config: linked $HAMMERSPOON_CONFIG -> $REPO_DIR/init.lua"
 fi
 
+# The SwiftBar menu is optional: it needs SwiftBar and its plugin folder.
+SWIFTBAR_PLUGIN_DIR="$(defaults read com.ameba.SwiftBar PluginDirectory 2>/dev/null || true)"
+if [ -n "$SWIFTBAR_PLUGIN_DIR" ] && [ -d "$SWIFTBAR_PLUGIN_DIR" ]; then
+  ln -sf "$REPO_DIR/macbook-backlight.1h.sh" "$SWIFTBAR_PLUGIN_DIR/macbook-backlight.1h.sh"
+  echo "SwiftBar: linked the menu plugin into $SWIFTBAR_PLUGIN_DIR"
+else
+  echo "SwiftBar: plugin folder not found, skipped the menu. Install SwiftBar and run this script again."
+fi
+
 # Hammerspoon blocks AppleScript and its CLI by default, so a restart is how the new config loads.
 osascript -e 'tell application "Hammerspoon" to quit' >/dev/null 2>&1 || true
 sleep 2
@@ -52,4 +61,5 @@ Done. One step macOS does not allow a script to do:
 Shortcuts:
   Ctrl+Option+Space        keyboard backlight  (off, 33, 66, 100)
   Ctrl+Option+Shift+Space  Night Shift warmth  (off, 33, 66, 100)
+Turn them off or change them from the ⌨️ menu in SwiftBar.
 EOF
